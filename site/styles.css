@@ -16691,6 +16691,13 @@ html.player-thumbs-kit .home-team-lookup-card .home-lookup-photo-clip > .home-lo
   flex-shrink: 0;
   box-sizing: border-box;
 }
+.home-player-owners-legend-item.is-captain .home-player-owners-legend-swatch {
+  background: hsl(var(--fall) / 0.22);
+  border: 1px solid hsl(var(--fall) / 0.55);
+}
+.home-player-owners-legend-item.is-captain {
+  color: hsl(var(--fall));
+}
 .home-player-owners-legend-item.is-starter .home-player-owners-legend-swatch {
   background: hsl(var(--blue-hsl) / 0.22);
   border: 1px solid hsl(var(--blue-hsl) / 0.55);
@@ -16769,6 +16776,16 @@ html.player-thumbs-kit .home-team-lookup-card .home-lookup-photo-clip > .home-lo
 .home-player-owner-row:focus-visible {
   background: hsl(var(--muted) / 0.45);
   outline: none;
+}
+.home-player-owner-row.is-owner-captain {
+  background: hsl(var(--fall) / 0.1);
+}
+.home-player-owner-row.is-owner-captain:hover,
+.home-player-owner-row.is-owner-captain:focus-visible {
+  background: hsl(var(--fall) / 0.16);
+}
+.home-player-owner-row.is-owner-captain .home-player-owner-name {
+  color: hsl(var(--fall));
 }
 .home-player-owner-row.is-owner {
   background: hsl(var(--blue-hsl) / 0.08);

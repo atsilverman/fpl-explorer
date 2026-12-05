@@ -5942,6 +5942,17 @@
     return "bench";
   }
 
+  /** Started and given the captain armband (including Triple Captain). */
+  function homeOwnerCaptainsElement(entryId, elementId) {
+    const entry = Number(entryId);
+    const eid = Number(elementId);
+    if (!Number.isFinite(entry) || !Number.isFinite(eid)) return false;
+    const squad = homeSquadForEntry(entry) || [];
+    const row = squad.find((r) => Number(r.element) === eid);
+    if (!row || !row.starter) return false;
+    return !!(row.isCaptain || Number(row.multiplier) >= 2);
+  }
+
   function homeElementsForEntry(entryId) {
     if (entryId == null || entryId === "") return new Set();
     const entry = Number(entryId);
@@ -17620,8 +17631,13 @@
     upgradeNativeTitles(matchup);
   }
 
-  function homePlayerOwnersLegendHTML({ starterCount = 0, benchCount = 0 } = {}) {
+  function homePlayerOwnersLegendHTML({ captainCount = 0, starterCount = 0, benchCount = 0 } = {}) {
     const items = [];
+    if (captainCount > 0) {
+      items.push(
+        `<span class="home-player-owners-legend-item is-captain"><span class="home-player-owners-legend-swatch" aria-hidden="true"></span>Captain (${captainCount})</span>`
+      );
+    }
     if (starterCount > 0) {
       items.push(
         `<span class="home-player-owners-legend-item is-starter"><span class="home-player-owners-legend-swatch" aria-hidden="true"></span>Starting XI (${starterCount})</span>`
@@ -17670,25 +17686,30 @@
         <p class="home-player-owners-empty">No managers in ${escapeHtml(leagueLabel)} own this player.</p>
       </section>`;
     }
+    let captainCount = 0;
     let starterCount = 0;
     let benchCount = 0;
     const list = rows
       .map((r) => {
         const entry = Number(r.entry);
         const slot = homeOwnerSlotForElement(entry, elementId);
-        if (slot === "starter") starterCount += 1;
+        const captained = slot === "starter" && homeOwnerCaptainsElement(entry, elementId);
+        if (captained) captainCount += 1;
+        else if (slot === "starter") starterCount += 1;
         else if (slot === "bench") benchCount += 1;
         const rank = r.rankOfficial ?? r.rankLive ?? "—";
         const gw = homeStandingsGwPoints(r);
         const total = r.total != null ? Number(r.total) : r.totalPoints;
-        const ownLabel =
-          slot === "starter"
+        const ownLabel = captained
+          ? "starts and captains"
+          : slot === "starter"
             ? "starts"
             : slot === "bench"
               ? "owns on the bench"
               : "does not own";
-        const rowClass =
-          slot === "starter"
+        const rowClass = captained
+          ? " is-owner-captain"
+          : slot === "starter"
             ? " is-owner"
             : slot === "bench"
               ? " is-owner-bench"
@@ -17716,7 +17737,7 @@
           <span class="home-player-owners-kicker">League Ownership</span>
           <span class="home-player-owners-meta">${escapeHtml(leagueLabel)}</span>
         </h3>
-        ${homePlayerOwnersLegendHTML({ starterCount, benchCount })}
+        ${homePlayerOwnersLegendHTML({ captainCount, starterCount, benchCount })}
       </div>
       <div class="home-player-owners-list" role="list">${cols}${list}</div>
     </section>`;
