@@ -676,7 +676,33 @@
       ],
       "namedReady": true,
       "namedCount": 19
+    },
+    "MCI": {
+      "code": "MCI",
+      "name": "Man City",
+      "handle": "ManCity",
+      "tweetId": "2129282200772165717",
+      "tweetUrl": "https://x.com/ManCity/status/2129282200772165717",
+      "postedAt": "2026-12-05T18:30:11Z",
+      "kickoff": "2026-12-05T20:00:00Z",
+      "minsBeforeKo": 89.8,
+      "match": "BRE v MCI",
+      "opp": "BRE",
+      "ha": "A",
+      "text": "Today's stage \ud83c\udfac https://t.co/fw7Kha7Xps",
+      "altText": "",
+      "localPath": "team-news/gw14/MCI.jpg",
+      "mediaUrl": "https://pbs.twimg.com/media/HYy6mHyWsAA4ptb.jpg",
+      "width": 4096,
+      "height": 2622,
+      "score": 79.1,
+      "evidence": "ocr",
+      "fetchedAt": "2026-12-05T18:38:00Z",
+      "named": [],
+      "namedNames": [],
+      "namedReady": false,
+      "namedCount": 0
     }
   },
-  "generatedAt": "2026-12-05T18:10:08Z"
+  "generatedAt": "2026-12-05T18:38:00Z"
 }
