@@ -233,25 +233,31 @@
       "gw": 14,
       "matchday": "2026-12-05",
       "wave": "2026-12-05T12:30",
-      "rebuiltAt": "2026-12-05T19:37:39Z"
+      "rebuiltAt": "2026-12-05T21:57:45Z"
     },
     {
       "gw": 14,
       "matchday": "2026-12-05",
       "wave": "2026-12-05T15:00",
-      "rebuiltAt": "2026-12-05T19:37:39Z"
+      "rebuiltAt": "2026-12-05T21:57:45Z"
     },
     {
       "gw": 14,
       "matchday": "2026-12-05",
       "wave": "2026-12-05T16:35",
-      "rebuiltAt": "2026-12-05T19:37:39Z"
+      "rebuiltAt": "2026-12-05T21:57:45Z"
     },
     {
       "gw": 14,
       "matchday": "2026-12-05",
       "wave": "2026-12-05T17:30",
-      "rebuiltAt": "2026-12-05T19:37:39Z"
+      "rebuiltAt": "2026-12-05T21:57:45Z"
+    },
+    {
+      "gw": 14,
+      "matchday": "2026-12-05",
+      "wave": "2026-12-05T20:00",
+      "rebuiltAt": "2026-12-05T21:57:45Z"
     }
   ],
   "note": "GW1 matchdays seeded as whole-day marks. From GW2, automation rebuilds per kickoff wave ({gw, matchday, wave}); legacy {gw, matchday} rows still mean the whole UK day is done."
