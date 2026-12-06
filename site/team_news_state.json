@@ -792,7 +792,33 @@
       ],
       "namedReady": true,
       "namedCount": 19
+    },
+    "FUL": {
+      "code": "FUL",
+      "name": "Fulham",
+      "handle": "FulhamFC",
+      "tweetId": "2129552686324527495",
+      "tweetUrl": "https://x.com/FulhamFC/status/2129552686324527495",
+      "postedAt": "2026-12-06T12:25:00Z",
+      "kickoff": "2026-12-06T14:00:00Z",
+      "minsBeforeKo": 95.0,
+      "match": "EVE v FUL",
+      "opp": "EVE",
+      "ha": "A",
+      "text": "Today's stage. \ud83c\udfad https://t.co/jX3CdBnzps",
+      "altText": "Three images showing the big screen, pitch view and seats at the Hill Dickinson Stadium.",
+      "localPath": "team-news/gw14/FUL.jpg",
+      "mediaUrl": "https://pbs.twimg.com/media/HY2wHoPWMAAO27S.jpg",
+      "width": 2160,
+      "height": 2700,
+      "score": 80.0,
+      "evidence": "ocr",
+      "fetchedAt": "2026-12-06T12:37:59Z",
+      "named": [],
+      "namedNames": [],
+      "namedReady": false,
+      "namedCount": 0
     }
   },
-  "generatedAt": "2026-12-06T10:55:34Z"
+  "generatedAt": "2026-12-06T12:37:59Z"
 }
