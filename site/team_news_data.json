@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T15:08:00Z",
+  "generatedAt": "2026-12-06T15:20:00Z",
   "gw": 14,
   "fixtures": [
     {
@@ -64,6 +64,92 @@
     }
   ],
   "teams": [
+    {
+      "code": "TOT",
+      "name": "Spurs",
+      "handle": "SpursOfficial",
+      "tweetId": "2129595646533304357",
+      "tweetUrl": "https://x.com/SpursOfficial/status/2129595646533304357",
+      "postedAt": "2026-12-06T15:15:42Z",
+      "kickoff": "2026-12-06T16:30:00Z",
+      "minsBeforeKo": 74.3,
+      "match": "TOT v ARS",
+      "opp": "ARS",
+      "ha": "H",
+      "text": "Our Tottenham side for the north London derby 🤍\n\n🔢 @krakenfx https://t.co/nP1M1fEVDz",
+      "altText": "",
+      "localPath": "team-news/gw14/TOT.jpg",
+      "mediaUrl": "https://pbs.twimg.com/media/HY3X9DNXQAAVieV.jpg",
+      "width": 1080,
+      "height": 1350,
+      "score": 139.6,
+      "evidence": "strong",
+      "fetchedAt": "2026-12-06T15:20:00Z",
+      "named": [
+        147,
+        401,
+        455,
+        497,
+        498,
+        512,
+        519,
+        520,
+        521,
+        522,
+        525
+      ],
+      "namedNames": [
+        "Tosin",
+        "Marmoush",
+        "Tonali",
+        "Dubravka",
+        "Senesi",
+        "Kudus",
+        "Gallagher",
+        "Bergvall",
+        "Kulusevski",
+        "Gray",
+        "Fernandes"
+      ],
+      "namedReady": true,
+      "namedCount": 11
+    },
+    {
+      "code": "ARS",
+      "name": "Arsenal",
+      "handle": "Arsenal",
+      "tweetId": "2129595491625078841",
+      "tweetUrl": "https://x.com/Arsenal/status/2129595491625078841",
+      "postedAt": "2026-12-06T15:15:05Z",
+      "kickoff": "2026-12-06T16:30:00Z",
+      "minsBeforeKo": 74.9,
+      "match": "TOT v ARS",
+      "opp": "TOT",
+      "ha": "A",
+      "text": "🔴 𝗧𝗘𝗔𝗠𝙉𝙀𝙒𝙎 ⚪️\n\nRepresenting The Arsenal 🫡\n\n🤝 Presented by @deel",
+      "altText": "",
+      "localPath": "team-news/gw14/ARS.jpg",
+      "mediaUrl": "https://pbs.twimg.com/media/HY3UND0WEAA7IwG.jpg",
+      "width": 1080,
+      "height": 1080,
+      "score": 139.9,
+      "evidence": "strong",
+      "fetchedAt": "2026-12-06T15:20:00Z",
+      "named": [
+        5,
+        8,
+        26,
+        452
+      ],
+      "namedNames": [
+        "J.Timber",
+        "Calafiori",
+        "Havertz",
+        "Bruno G."
+      ],
+      "namedReady": false,
+      "namedCount": 4
+    },
     {
       "code": "FUL",
       "name": "Fulham",
