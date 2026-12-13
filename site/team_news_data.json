@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T15:19:59Z",
+  "generatedAt": "2026-12-13T17:37:59Z",
   "gw": 15,
   "fixtures": [
     {
@@ -64,6 +64,32 @@
     }
   ],
   "teams": [
+    {
+      "code": "MUN",
+      "name": "Man Utd",
+      "handle": "ManUtd",
+      "tweetId": "2132167415484309914",
+      "tweetUrl": "https://x.com/ManUtd/status/2132167415484309914",
+      "postedAt": "2026-12-13T17:35:00Z",
+      "kickoff": "2026-12-13T19:00:00Z",
+      "minsBeforeKo": 85.0,
+      "match": "CRY v MUN",
+      "opp": "CRY",
+      "ha": "A",
+      "text": "⌛️ Tonight's starting XI will be announced in 🔟 minutes... https://t.co/TMnXK9ULyp",
+      "altText": "Close-up of a sign indicating the away team changing room with a hanger icon above the text.",
+      "localPath": "team-news/gw15/MUN.jpg",
+      "mediaUrl": "https://pbs.twimg.com/media/HZb48p2XMAIc8Wi.jpg",
+      "width": 3072,
+      "height": 4096,
+      "score": 134.0,
+      "evidence": "strong",
+      "fetchedAt": "2026-12-13T17:37:59Z",
+      "named": [],
+      "namedNames": [],
+      "namedReady": false,
+      "namedCount": 0
+    },
     {
       "code": "COV",
       "name": "Coventry City",
