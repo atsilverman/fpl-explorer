@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&family=Libre+Franklin:wght@400;500;600;700&family=Roboto:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" />
-<link rel="stylesheet" href="styles.css?v=1795" />
+<link rel="stylesheet" href="styles.css?v=1796" />
 <link rel="stylesheet" href="motion-enhanced.css?v=17" />
 <link rel="stylesheet" href="odometer-sfi.css?v=3" />
 <script>
@@ -1171,13 +1171,13 @@
                       <tr>
                         <th scope="col" class="home-col-rank">#</th>
                         <th scope="col" class="home-col-manager">Manager</th>
-                        <th scope="col" class="home-col-live" title="Active picks in play (Bench Boost can exceed 11)">Live</th>
-                        <th scope="col" class="home-col-left" title="Still to play this gameweek (captain counts double)">
+                        <th scope="col" class="home-col-live" title="Starting XI in play (captain counts double; bench and autosubs excluded)">Live</th>
+                        <th scope="col" class="home-col-left" title="Starting XI still to play this gameweek (captain counts double; bench and autosubs excluded)">
                           <span class="home-left-head-short">Left</span>
                           <span class="home-left-head-long">Left to play</span>
                           <span class="home-left-head-abbr">LET</span>
                         </th>
-                        <th scope="col" class="home-col-play" title="Active picks in play / still to play this gameweek (captain counts double in Left)"><span class="home-play-head"><span class="home-play-head-live">Live</span><span class="home-play-head-sep" aria-hidden="true">/</span><span class="home-play-head-left"><span class="home-left-head-short">Left</span><span class="home-left-head-long">Left to play</span><span class="home-left-head-abbr">LET</span></span></span></th>
+                        <th scope="col" class="home-col-play" title="Starting XI in play / still to play this gameweek (captain counts double in Left; bench and autosubs excluded)"><span class="home-play-head"><span class="home-play-head-live">Live</span><span class="home-play-head-sep" aria-hidden="true">/</span><span class="home-play-head-left"><span class="home-left-head-short">Left</span><span class="home-left-head-long">Left to play</span><span class="home-left-head-abbr">LET</span></span></span></th>
                         <th scope="col" class="home-col-gw">GW</th>
                         <th scope="col" class="home-col-total">Total</th>
                       </tr>
@@ -2233,7 +2233,7 @@
 </script>
 <!-- Optional: direct live origin if not using Vercel /api/home proxy (needs HTTPS) -->
 <script>window.FPL_LIVE_API = "";</script>
-<script src="app.js?v=1665"></script>
+<script src="app.js?v=1666"></script>
 <!-- Vercel Web Analytics (static HTML — no @vercel/analytics npm package needed) -->
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };

@@ -369,12 +369,12 @@ def build_match_status_by_element(
             status = "live"
         else:
             status = "scheduled"
-        # Prefer finished > live > scheduled if DGW
+        # DGW: live beats a later kickoff, and an unfinished fixture beats a
+        # finished one. A club that already played once is not done for the GW.
+        rank = {"finished": 0, "scheduled": 1, "live": 2}
         for tid in (th, ta):
             prev = team_status.get(tid)
-            if prev == "finished":
-                continue
-            if status == "finished" or prev is None or (status == "live" and prev == "scheduled"):
+            if prev is None or rank[status] > rank.get(prev, -1):
                 team_status[tid] = status
 
     out: dict[int, str] = {}

@@ -1531,35 +1531,62 @@ def player_display_name(el: dict) -> str:
     return " ".join(p for p in (first, second) if p) or f"#{el.get('id')}"
 
 
+def starting_xi_picks(picks: list[dict] | None) -> list[dict]:
+    """Original starting XI. Bench and autosub replacements stay out."""
+    out: list[dict] = []
+    for pick in picks or []:
+        try:
+            pos = int(pick.get("position") or 0)
+        except (TypeError, ValueError):
+            continue
+        if 1 <= pos <= 11:
+            out.append(pick)
+    return out
+
+
+def starting_xi_multiplier(pick: dict | None) -> int:
+    """Captain counts double and triple captain triple, even if an autosub is pending."""
+    if not pick:
+        return 1
+    try:
+        mult = int(pick.get("multiplier") or 0)
+    except (TypeError, ValueError):
+        mult = 0
+    if pick.get("is_captain") and mult < 2:
+        return 2
+    return mult if mult > 0 else 1
+
+
 def active_pick_progress(
-    active_picks: list[dict],
+    picks: list[dict],
     elements: dict[int, dict],
     fixtures: list[dict],
     match_status: dict[int, str],
     mults: dict[int, int] | None = None,
 ) -> tuple[int, int]:
-    """(in_play, still_to_play) among active scoring picks.
+    """(in_play, still_to_play) among the starting XI.
 
-    Bench Boost can push either count above 11. DGW: live > to-play > done.
-    Both counts weight by effective multiplier so a captain contributes +1
-    (2 total) and triple captain +2 (3 total), whether still to play or live.
+    Bench players are excluded even when an autosub will bring them in, and
+    even on Bench Boost. DGW: live > to-play > done. Both counts weight by
+    the starting pick multiplier so a captain contributes +1 (2 total) and
+    triple captain +2 (3 total), whether still to play or live.
     """
     in_play = 0
     to_play = 0
-    for pick in active_picks or []:
+    for pick in starting_xi_picks(picks):
         try:
             eid = int(pick["element"])
         except (KeyError, TypeError, ValueError):
             continue
-        try:
-            if mults is not None:
+        if mults is not None:
+            try:
                 mult = int(mults.get(eid) or 0)
-            else:
-                mult = int(pick.get("multiplier") or 0)
-        except (TypeError, ValueError):
-            mult = 0
-        if mult <= 0:
-            mult = 1
+            except (TypeError, ValueError):
+                mult = 0
+            if mult <= 0:
+                mult = starting_xi_multiplier(pick)
+        else:
+            mult = starting_xi_multiplier(pick)
         el = elements.get(eid) or {}
         fx_list = fixtures_for_element(el, fixtures)
         if fx_list:
@@ -2151,7 +2178,7 @@ def main() -> int:
         active_ids = {int(p["element"]) for p in focus_active}
         focus_mults = effective_element_multipliers(focus_picks, focus_active)
         focus_in_play, focus_to_play = active_pick_progress(
-            focus_active, elements, fixtures, match_status, focus_mults
+            focus_picks, elements, fixtures, match_status
         )
 
         transfers_by_entry: dict[str, dict] = {}
@@ -2380,11 +2407,10 @@ def main() -> int:
                         history_chips_by_entry.setdefault(eid, [])
                 chip_by_entry[eid] = chip
                 progress_by_entry[eid] = active_pick_progress(
-                    active,
+                    other_picks if eid != manager_id else focus_picks,
                     elements,
                     fixtures,
                     match_status,
-                    mults_by_entry.get(eid),
                 )
             except (
                 urllib.error.HTTPError,

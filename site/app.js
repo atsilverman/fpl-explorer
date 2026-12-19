@@ -6219,43 +6219,80 @@
    * engine; once their XI is done (inPlay === 0), FPL event_total is authoritative
    * even if other league fixtures remain this GW (toPlay may still be > 0).
    */
-  function homeSquadRowCountsTowardPlay(p) {
-    if (!p || p.autoSubOut) return false;
-    if (p.starter && !p.onBench) return true;
-    return !!(p.isCaptain || Number(p.multiplier) >= 2);
+  function homeSquadRowIsStartingXi(p) {
+    if (!p) return false;
+    const pos = Number(p.position);
+    if (Number.isFinite(pos) && pos > 0) return pos <= 11;
+    return !!(p.starter && !p.onBench);
+  }
+
+  function homePlayCountWeight(p) {
+    const mult = Number(p && p.multiplier);
+    if (Number.isFinite(mult) && mult >= 2) return mult;
+    if (p && p.isCaptain) return 2;
+    return 1;
+  }
+
+  /** live | todo | done from this GW's fixtures. A finished DGW leg does not end the player. */
+  function homeSquadRowPlayBucket(p) {
+    if (!p) return "done";
+    const fixtures = (typeof homeSquadFixtures === "function" ? homeSquadFixtures(p) : p.fixtures) || [];
+    const real = fixtures.filter((fx) => fx && String(fx.opp || "") !== "—");
+    const rows = real.length ? real : fixtures;
+    if (rows.length) {
+      let anyLive = false;
+      let anyOpen = false;
+      for (const fx of rows) {
+        if (!fx || fx.finished || fx.final) continue;
+        anyOpen = true;
+        if (fx.live) anyLive = true;
+      }
+      if (anyLive) return "live";
+      if (anyOpen) return "todo";
+      if (real.length) return "done";
+    }
+    if (p.matchStatus === "finished") return "done";
+    if (p.live || p.matchStatus === "live") return "live";
+    return "todo";
+  }
+
+  function homeSquadForPlayCounts(entryId) {
+    if (typeof mockLiveEnabled === "function" && mockLiveEnabled()) {
+      return homeSquadForEntry(entryId) || [];
+    }
+    const squad = homeSquadRawForEntry(entryId);
+    if (!squad.length) return [];
+    // Captain/TC weight can move to the vice; autosubs must not change who is counted.
+    return homeApplyCaptaincySwap(squad, entryId);
   }
 
   function homeStandingsRowInPlayCount(row) {
-    if (!homeTrustLiveMatchState()) return 0;
     // Prefer squad when present so captain/TC weight (+1 / +2) matches Left.
-    const squad = homeSquadForEntry(row && row.entry) || [];
+    const squad = homeSquadForPlayCounts(row && row.entry) || [];
     if (squad.length || mockLiveEnabled()) {
       let n = 0;
       for (const p of squad) {
-        if (!homeSquadRowCountsTowardPlay(p)) continue;
-        if (!homeSquadRowIsInPlay(p)) continue;
-        const mult = Number(p.multiplier);
-        n += Number.isFinite(mult) && mult > 0 ? mult : 1;
+        if (!homeSquadRowIsStartingXi(p)) continue;
+        if (homeSquadRowPlayBucket(p) !== "live") continue;
+        n += homePlayCountWeight(p);
       }
       return n;
     }
+    if (!homeTrustLiveMatchState()) return 0;
     const n = Number(row && row.inPlay);
     return Number.isFinite(n) && n > 0 ? n : 0;
   }
 
   function homeStandingsRowToPlayCount(row) {
-    if (!homeTrustLiveMatchState()) return null;
-    // Prefer squad when present so captain/TC weight (+1 / +2) is correct even
-    // before the next home bundle refresh lands new toPlay values.
-    const squad = homeSquadForEntry(row && row.entry) || [];
+    // Starting XI only — bench stays out even if an autosub will take place.
+    // Fixture flags keep Left honest between kickoff waves and when live polling is idle.
+    const squad = homeSquadForPlayCounts(row && row.entry) || [];
     if (squad.length || mockLiveEnabled()) {
       let n = 0;
       for (const p of squad) {
-        if (!homeSquadRowCountsTowardPlay(p)) continue;
-        if (homeSquadRowIsInPlay(p)) continue;
-        if (p.matchStatus === "finished") continue;
-        const mult = Number(p.multiplier);
-        n += Number.isFinite(mult) && mult > 0 ? mult : 1;
+        if (!homeSquadRowIsStartingXi(p)) continue;
+        if (homeSquadRowPlayBucket(p) !== "todo") continue;
+        n += homePlayCountWeight(p);
       }
       return n;
     }
@@ -6265,27 +6302,22 @@
 
   /** True when a captain/TC (mult ≥ 2) is among this manager's in-play picks. */
   function homeStandingsRowCaptainInPlay(row) {
-    if (!homeTrustLiveMatchState()) return false;
-    const squad = homeSquadForEntry(row && row.entry) || [];
+    const squad = homeSquadForPlayCounts(row && row.entry) || [];
     for (const p of squad) {
-      if (!homeSquadRowCountsTowardPlay(p)) continue;
-      if (!homeSquadRowIsInPlay(p)) continue;
-      const mult = Number(p.multiplier);
-      if ((Number.isFinite(mult) && mult >= 2) || p.isCaptain) return true;
+      if (!homeSquadRowIsStartingXi(p)) continue;
+      if (homeSquadRowPlayBucket(p) !== "live") continue;
+      if (homePlayCountWeight(p) >= 2 || p.isCaptain) return true;
     }
     return false;
   }
 
   /** True when a captain/TC (mult ≥ 2) is still among this manager's to-play. */
   function homeStandingsRowCaptainStillToPlay(row) {
-    if (!homeTrustLiveMatchState()) return false;
-    const squad = homeSquadForEntry(row && row.entry) || [];
+    const squad = homeSquadForPlayCounts(row && row.entry) || [];
     for (const p of squad) {
-      if (!homeSquadRowCountsTowardPlay(p)) continue;
-      if (homeSquadRowIsInPlay(p)) continue;
-      if (p.matchStatus === "finished") continue;
-      const mult = Number(p.multiplier);
-      if ((Number.isFinite(mult) && mult >= 2) || p.isCaptain) return true;
+      if (!homeSquadRowIsStartingXi(p)) continue;
+      if (homeSquadRowPlayBucket(p) !== "todo") continue;
+      if (homePlayCountWeight(p) >= 2 || p.isCaptain) return true;
     }
     return false;
   }
@@ -6603,11 +6635,11 @@
     const captainLive = homeStandingsRowCaptainInPlay(row);
     const captainLeft = homeStandingsRowCaptainStillToPlay(row);
     const liveTitle = captainLive
-      ? "Active picks in play — includes captain (counts double); Bench Boost can exceed 11"
-      : "Active picks in play (captain counts double; Bench Boost can exceed 11)";
+      ? "Starting XI in play — includes captain (counts double); bench and autosubs excluded"
+      : "Starting XI in play (captain counts double; bench and autosubs excluded)";
     const leftTitle = captainLeft
-      ? "Still to play this gameweek — includes captain (counts double)"
-      : "Still to play this gameweek (captain counts double)";
+      ? "Starting XI still to play this gameweek — includes captain (counts double); bench and autosubs excluded"
+      : "Starting XI still to play this gameweek (captain counts double; bench and autosubs excluded)";
     const autosubDelta = homeAutosubPreviewActive()
       ? homeAutosubPendingGwDelta(homeSquadForEntry(entry) || [])
       : 0;
@@ -22097,6 +22129,7 @@
 
   function syncMobileLayoutClass() {
     document.documentElement.classList.toggle("is-mobile-layout", NARROW_MQ.matches);
+    if (typeof syncMobileAppViewportHeight === "function") syncMobileAppViewportHeight();
     syncMobileTopChromeInset();
     if (typeof syncMobileScrollTopFade === "function") syncMobileScrollTopFade();
   }
@@ -22133,9 +22166,81 @@
     const active = document.activeElement;
     return !!(active && active.id === "home-search-input");
   }
+  function mobileKeyboardInsetPx() {
+    const vv = window.visualViewport;
+    if (!vv) return 0;
+    return Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+  }
+
+  function mobileKeyboardOpen() {
+    return mobileKeyboardInsetPx() > 80;
+  }
+
+  /** Fill the visible screen. iOS can report a stale-short height after app switches. */
+  function syncMobileAppViewportHeight() {
+    const root = document.documentElement;
+    if (!NARROW_MQ.matches) {
+      root.style.removeProperty("--app-vh");
+      return;
+    }
+    const vv = window.visualViewport;
+    const inner = Math.round(window.innerHeight || 0);
+    const vvH = vv ? Math.round(vv.height + (vv.offsetTop || 0)) : inner;
+    // Keyboard open: follow the visual viewport so the shell sits above it.
+    // Otherwise take the largest reading — a stuck-short dvh/innerHeight is
+    // what leaves the black crop after returning from another app.
+    const height = mobileKeyboardOpen()
+      ? Math.round(vv ? vv.height : inner)
+      : Math.max(inner, vvH);
+    if (height > 0) root.style.setProperty("--app-vh", `${height}px`);
+  }
+
+  function healMobileAppViewport() {
+    if (!NARROW_MQ.matches) return;
+    if (mobileKeyboardOpen() || homeSearchInputFocused()) {
+      syncMobileAppViewportHeight();
+      syncVisualViewportInsets();
+      return;
+    }
+    // WebKit sometimes keeps the post-background viewport until a full-height
+    // element is forced through layout again.
+    const shell = document.querySelector(".layout") || document.body;
+    if (shell) {
+      const prev = shell.style.display;
+      shell.style.display = "none";
+      void shell.offsetHeight;
+      shell.style.display = prev;
+    }
+    syncMobileAppViewportHeight();
+    syncVisualViewportInsets();
+    syncMobileScrollportHeight();
+  }
+
+  let mobileViewportResumeTimers = [];
+  function scheduleMobileViewportResume({ heal = true } = {}) {
+    if (!NARROW_MQ.matches) return;
+    if (heal) healMobileAppViewport();
+    else {
+      syncMobileAppViewportHeight();
+      syncVisualViewportInsets();
+    }
+    scheduleMobileViewportReset({ force: true });
+    scheduleViewportLayoutSync({ immediate: true });
+    mobileViewportResumeTimers.forEach((id) => clearTimeout(id));
+    mobileViewportResumeTimers = [50, 250, 600].map((ms) =>
+      window.setTimeout(() => {
+        if (heal) healMobileAppViewport();
+        else syncMobileAppViewportHeight();
+        scheduleMobileViewportReset({ force: true });
+        scheduleViewportLayoutSync({ immediate: true });
+      }, ms)
+    );
+  }
+
   function syncVisualViewportInsets() {
     const root = document.documentElement;
     const vv = window.visualViewport;
+    syncMobileAppViewportHeight();
     if (!vv) {
       root.style.removeProperty("--vv-height");
       root.style.removeProperty("--vv-offset-top");
@@ -22143,7 +22248,7 @@
       syncMobileTopChromeInset();
       return;
     }
-    const keyboardInset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    const keyboardInset = mobileKeyboardInsetPx();
     root.style.setProperty("--vv-height", `${Math.round(vv.height)}px`);
     root.style.setProperty("--vv-offset-top", `${Math.round(vv.offsetTop)}px`);
     root.style.setProperty("--vv-keyboard-inset", `${Math.round(keyboardInset)}px`);
@@ -39848,10 +39953,11 @@
     } else {
       document.documentElement.style.setProperty("--vv-height", `${window.innerHeight}px`);
     }
-    window.addEventListener("pageshow", scheduleMobileViewportReset);
-    window.addEventListener("orientationchange", scheduleMobileViewportReset);
+    window.addEventListener("pageshow", scheduleMobileViewportResume);
+    window.addEventListener("orientationchange", scheduleMobileViewportResume);
+    window.addEventListener("focus", () => scheduleMobileViewportResume({ heal: false }));
     syncMobileTopChromeInset();
-    scheduleMobileViewportReset({ force: true });
+    scheduleMobileViewportResume({ heal: false });
     requestAnimationFrame(() => {
       syncMobileTopChromeInset();
       scheduleMobileViewportReset({ force: true });
@@ -39867,6 +39973,8 @@
         homeAwayMarkHidden();
         return;
       }
+      // iOS often skips pageshow when switching apps; the shell can resume short.
+      scheduleMobileViewportResume();
       homeAwayMarkVisible();
       if (!homeLivePollReady()) return;
       pollHomeFromLiveServer();
