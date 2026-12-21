@@ -22162,6 +22162,12 @@
   const FINE_HOVER_MQ = window.matchMedia("(hover: hover) and (pointer: fine)");
   const NARROW_MQ = window.matchMedia("(max-width: 720px)");
   const HOME_SQUAD_WIDE_MQ = window.matchMedia("(min-width: 1400px)");
+  // Declared before the first syncMobileLayoutClass() call. That sync reads
+  // these while sizing the mobile shell, and let bindings are not hoisted.
+  let mobileAppViewportGoodPx = 0;
+  let mobileAppViewportGoodWidth = 0;
+  const MOBILE_APP_VH_RESUME_DROP_PX = 120;
+  let mobileViewportPageShown = false;
 
   function syncMobileLayoutClass() {
     document.documentElement.classList.toggle("is-mobile-layout", NARROW_MQ.matches);
@@ -22212,22 +22218,62 @@
     return mobileKeyboardInsetPx() > 80;
   }
 
+  // iOS can resume with innerHeight and visualViewport both stuck short.
+  // Remember the last full height from this orientation so a later short
+  // reading cannot crop the shell.
+  function resetMobileAppViewportGood() {
+    mobileAppViewportGoodPx = 0;
+    mobileAppViewportGoodWidth = Math.round(window.innerWidth || 0);
+  }
+
+  function measuredMobileAppViewportHeight() {
+    const vv = window.visualViewport;
+    const inner = Math.round(window.innerHeight || 0);
+    const vvH = vv ? Math.round((vv.height || 0) + (vv.offsetTop || 0)) : inner;
+    return Math.max(inner, vvH);
+  }
+
   /** Fill the visible screen. iOS can report a stale-short height after app switches. */
   function syncMobileAppViewportHeight() {
     const root = document.documentElement;
     if (!NARROW_MQ.matches) {
       root.style.removeProperty("--app-vh");
+      root.classList.remove("is-mobile-keyboard");
+      resetMobileAppViewportGood();
       return;
     }
+    const keyboard = mobileKeyboardOpen() || homeSearchInputFocused();
+    root.classList.toggle("is-mobile-keyboard", keyboard);
     const vv = window.visualViewport;
     const inner = Math.round(window.innerHeight || 0);
-    const vvH = vv ? Math.round(vv.height + (vv.offsetTop || 0)) : inner;
     // Keyboard open: follow the visual viewport so the shell sits above it.
-    // Otherwise take the largest reading — a stuck-short dvh/innerHeight is
-    // what leaves the black crop after returning from another app.
-    const height = mobileKeyboardOpen()
-      ? Math.round(vv ? vv.height : inner)
-      : Math.max(inner, vvH);
+    if (keyboard) {
+      const height = Math.round(vv ? vv.height : inner);
+      if (height > 0) root.style.setProperty("--app-vh", `${height}px`);
+      return;
+    }
+    const width = Math.round(window.innerWidth || 0);
+    if (mobileAppViewportGoodWidth && width !== mobileAppViewportGoodWidth) {
+      resetMobileAppViewportGood();
+    }
+    mobileAppViewportGoodWidth = width;
+    const measured = measuredMobileAppViewportHeight();
+    if (document.hidden) {
+      if (mobileAppViewportGoodPx > 0) {
+        root.style.setProperty("--app-vh", `${mobileAppViewportGoodPx}px`);
+      }
+      return;
+    }
+    let height = measured;
+    if (
+      mobileAppViewportGoodPx > 0 &&
+      measured > 0 &&
+      measured < mobileAppViewportGoodPx - MOBILE_APP_VH_RESUME_DROP_PX
+    ) {
+      height = mobileAppViewportGoodPx;
+    } else if (measured > 0) {
+      mobileAppViewportGoodPx = measured;
+    }
     if (height > 0) root.style.setProperty("--app-vh", `${height}px`);
   }
 
@@ -22238,14 +22284,14 @@
       syncVisualViewportInsets();
       return;
     }
-    // WebKit sometimes keeps the post-background viewport until a full-height
-    // element is forced through layout again.
-    const shell = document.querySelector(".layout") || document.body;
-    if (shell) {
-      const prev = shell.style.display;
-      shell.style.display = "none";
-      void shell.offsetHeight;
-      shell.style.display = prev;
+    // Force a reflow without hiding .layout. Hiding the shell restarted Home
+    // rank-badge animations on mobile open.
+    const body = document.body;
+    if (body) {
+      const prev = body.style.transform;
+      body.style.transform = "translateZ(0)";
+      void body.offsetHeight;
+      body.style.transform = prev;
     }
     syncMobileAppViewportHeight();
     syncVisualViewportInsets();
@@ -22263,7 +22309,7 @@
     scheduleMobileViewportReset({ force: true });
     scheduleViewportLayoutSync({ immediate: true });
     mobileViewportResumeTimers.forEach((id) => clearTimeout(id));
-    mobileViewportResumeTimers = [50, 250, 600].map((ms) =>
+    mobileViewportResumeTimers = [50, 250, 600, 1200].map((ms) =>
       window.setTimeout(() => {
         if (heal) healMobileAppViewport();
         else syncMobileAppViewportHeight();
@@ -39990,13 +40036,17 @@
       document.documentElement.style.setProperty("--vv-height", `${window.innerHeight}px`);
     }
     window.addEventListener("pageshow", (event) => {
-      // First open already sized the shell. Healing hides .layout and restarts
-      // the rank-badge pop, which flashes Overall and League rank on mobile.
-      // Only a back-forward cache restore needs that layout heal.
-      scheduleMobileViewportResume({ heal: !!(event && event.persisted) });
+      // First open already sized the shell. Later pageshow events are app
+      // switches or BFCache restores, which can resume with a short viewport.
+      const resume = mobileViewportPageShown || !!(event && event.persisted);
+      mobileViewportPageShown = true;
+      scheduleMobileViewportResume({ heal: resume });
     });
-    window.addEventListener("orientationchange", scheduleMobileViewportResume);
-    window.addEventListener("focus", () => scheduleMobileViewportResume({ heal: false }));
+    window.addEventListener("orientationchange", () => {
+      resetMobileAppViewportGood();
+      scheduleMobileViewportResume();
+    });
+    window.addEventListener("focus", () => scheduleMobileViewportResume({ heal: mobileViewportPageShown }));
     syncMobileTopChromeInset();
     scheduleMobileViewportResume({ heal: false });
     requestAnimationFrame(() => {
