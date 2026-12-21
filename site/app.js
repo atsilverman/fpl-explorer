@@ -21035,7 +21035,8 @@
       if (painted.overallPoints == null || !Number.isFinite(Number(painted.overallPoints))) {
         el.homeTotalPoints.textContent = "—";
       } else {
-        el.homeTotalPoints.innerHTML = homeRankStatRollHTML(Number(painted.overallPoints), 0);
+        // Same plain total as the league table — do not compact 1,000+ to 1.0K.
+        el.homeTotalPoints.innerHTML = homeStandingsCountHTML(Number(painted.overallPoints));
         if (impact.total) appendHomeAutosubImpactDot(el.homeTotalPoints, { onCard: true });
       }
     }
@@ -21120,7 +21121,7 @@
         kind: "rank",
         fullDigits: hero,
       },
-      { el: el.homeTotalPoints, value: summary.overallPoints, kind: "rank" },
+      { el: el.homeTotalPoints, value: summary.overallPoints, kind: "int" },
       {
         el: el.homeLeagueRankNum || el.homeLeagueRank,
         value: summary.leagueRank,
