@@ -24298,6 +24298,9 @@
       }
       if (target.closest(".rankings-row")) return;
       if (isRedundantPlainTipTarget(target)) return;
+      // League chip badges already show the chip on the row. A tap should
+      // open that manager, not a bottom sheet that repeats the same label.
+      if (target.closest(".home-standings-chip-badge")) return;
       // xData player identity sets a whole-label tip ("Name — TEAM, POS"). On
       // touch that must open full Player Details, not the plain tip sheet —
       // defer to bindPlayerDetailsRowClicks (bubble). Nested icon tips inside
