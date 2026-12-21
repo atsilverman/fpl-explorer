@@ -4610,6 +4610,9 @@
     const nPlaces = Number(places);
     // No badge when unchanged / unknown — avoid empty flat pill shells at GW start.
     if (places == null || !Number.isFinite(nPlaces) || nPlaces === 0) {
+      // Live repaints call this with the same empty delta. Rewriting class/html
+      // is enough to restart the badge pop, which reads as a rank-card flicker.
+      if (elDelta.hidden && !elDelta.innerHTML && !elDelta.dataset.rankDeltaPaint) return;
       elDelta.hidden = true;
       elDelta.setAttribute("hidden", "");
       elDelta.className = elDelta.classList.contains("home-summary-hero-delta")
@@ -4619,6 +4622,7 @@
       elDelta.innerHTML = "";
       elDelta.removeAttribute("title");
       elDelta.removeAttribute("aria-label");
+      delete elDelta.dataset.rankDeltaPaint;
       return;
     }
     const up = nPlaces > 0;
@@ -4629,13 +4633,26 @@
       : homeRankDeltaValueHTML(nPlaces, { animateRoll, fullDigits });
     const labelN = fullDigits ? formatHomeRankDeltaGrouped(nPlaces) : formatHomeRankDelta(nPlaces);
     const label = `${up ? "Up" : "Down"} ${labelN} places vs last gameweek`;
-    elDelta.hidden = false;
-    elDelta.removeAttribute("hidden");
     const base = elDelta.classList.contains("home-summary-hero-delta")
       || elDelta.id === "home-hero-overall-rank-delta"
       ? "home-summary-hero-delta home-rank-delta"
       : "home-rank-delta";
-    elDelta.className = `${base} ${cls}${muted ? " is-chrome-muted" : ""}`;
+    const nextClass = `${base} ${cls}${muted ? " is-chrome-muted" : ""}`;
+    const paintKey = `${nPlaces}|${muted ? 1 : 0}|${animateRoll ? 1 : 0}|${fullDigits ? 1 : 0}`;
+    // motion-enhanced.css pops every visible .home-rank-delta. A second Home
+    // paint with the same places was resetting that animation to opacity 0.
+    if (
+      elDelta.dataset.rankDeltaPaint === paintKey
+      && !elDelta.hidden
+      && elDelta.className === nextClass
+      && elDelta.querySelector(".home-rank-delta-n")
+    ) {
+      return;
+    }
+    elDelta.hidden = false;
+    elDelta.removeAttribute("hidden");
+    elDelta.className = nextClass;
+    elDelta.dataset.rankDeltaPaint = paintKey;
     setTip(elDelta, label);
     elDelta.setAttribute("aria-label", label);
     elDelta.innerHTML = `${iconHTML(icon)}<span class="home-rank-delta-n">${n}</span>`;
@@ -6499,11 +6516,13 @@
   function syncHomeSummaryHeroTone(overallDelta) {
     const hero = el.homeSummaryHero;
     if (!hero) return;
-    hero.classList.remove("is-rank-up", "is-rank-down", "is-rank-flat", "is-rank-ready");
+    // Keep is-rank-ready on. Dropping it clears the hero rank to transparent.
     hero.classList.add("is-rank-ready");
-    if (Number.isFinite(overallDelta) && overallDelta > 0) hero.classList.add("is-rank-up");
-    else if (Number.isFinite(overallDelta) && overallDelta < 0) hero.classList.add("is-rank-down");
-    else hero.classList.add("is-rank-flat");
+    const rankUp = Number.isFinite(overallDelta) && overallDelta > 0;
+    const rankDown = Number.isFinite(overallDelta) && overallDelta < 0;
+    hero.classList.toggle("is-rank-up", rankUp);
+    hero.classList.toggle("is-rank-down", rankDown);
+    hero.classList.toggle("is-rank-flat", !rankUp && !rankDown);
   }
 
   function homeStandingsRankValue(row) {
@@ -20929,6 +20948,13 @@
     return { value: n, decimals: 0, suffix: "" };
   }
 
+  function homePaintedRankMatches(node, rank, { fullDigits = false } = {}) {
+    if (!node) return false;
+    const roll = node.querySelector(":scope > .home-stat-roll");
+    if (!roll || Number(roll.dataset.countTo) !== Number(rank)) return false;
+    return (roll.dataset.countGrouped === "1") === !!fullDigits;
+  }
+
   function homeRankStatRollHTML(to, from, { fullDigits = false } = {}) {
     if (to == null || !Number.isFinite(Number(to)) || Number(to) <= 0) return "—";
     // Full ranks (Hero overall / GW): digit odometer with grouping commas.
@@ -21002,7 +21028,10 @@
     if (overallRankEl) {
       if (painted.overallRank == null || !Number.isFinite(Number(painted.overallRank)) || Number(painted.overallRank) <= 0) {
         overallRankEl.textContent = "—";
-      } else {
+      } else if (
+        enterPending
+        || !homePaintedRankMatches(overallRankEl, painted.overallRank, { fullDigits: hero })
+      ) {
         overallRankEl.innerHTML = homeRankStatRollHTML(Number(painted.overallRank), 0, {
           fullDigits: hero,
         });
@@ -21011,7 +21040,10 @@
     if (el.homeHeroOverallRank) {
       if (!hero || painted.overallRank == null || !Number.isFinite(Number(painted.overallRank)) || Number(painted.overallRank) <= 0) {
         el.homeHeroOverallRank.textContent = hero ? "—" : "";
-      } else {
+      } else if (
+        enterPending
+        || !homePaintedRankMatches(el.homeHeroOverallRank, painted.overallRank, { fullDigits: true })
+      ) {
         el.homeHeroOverallRank.innerHTML = homeRankStatRollHTML(Number(painted.overallRank), 0, { fullDigits: true });
       }
     }
@@ -21043,7 +21075,10 @@
     if (leagueRankEl) {
       if (painted.leagueRank == null || !Number.isFinite(Number(painted.leagueRank)) || Number(painted.leagueRank) <= 0) {
         leagueRankEl.textContent = "—";
-      } else {
+      } else if (
+        enterPending
+        || !homePaintedRankMatches(leagueRankEl, painted.leagueRank, { fullDigits: hero })
+      ) {
         leagueRankEl.innerHTML = homeRankStatRollHTML(Number(painted.leagueRank), 0, {
           fullDigits: hero,
         });
@@ -39953,7 +39988,12 @@
     } else {
       document.documentElement.style.setProperty("--vv-height", `${window.innerHeight}px`);
     }
-    window.addEventListener("pageshow", scheduleMobileViewportResume);
+    window.addEventListener("pageshow", (event) => {
+      // First open already sized the shell. Healing hides .layout and restarts
+      // the rank-badge pop, which flashes Overall and League rank on mobile.
+      // Only a back-forward cache restore needs that layout heal.
+      scheduleMobileViewportResume({ heal: !!(event && event.persisted) });
+    });
     window.addEventListener("orientationchange", scheduleMobileViewportResume);
     window.addEventListener("focus", () => scheduleMobileViewportResume({ heal: false }));
     syncMobileTopChromeInset();
