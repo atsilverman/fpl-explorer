@@ -25998,8 +25998,11 @@ html[data-theme="dark"] .home-bench-gw-pill:not(.is-empty):not(.is-zero) {
 .home-chip-cell.is-active .home-chip-cell-mark {
   border: none;
   background: hsl(142 55% 38%);
-  box-shadow: 0 0 0 0 hsl(142 55% 38% / 0.45);
-  animation: home-live-pulse 1.6s ease-out infinite;
+  animation: home-chip-active-fade 2.8s ease-in-out infinite;
+}
+@keyframes home-chip-active-fade {
+  0%, 100% { opacity: 0.28; }
+  50% { opacity: 1; }
 }
 .home-chip-cell-gw {
   font-size: 8.5px;
