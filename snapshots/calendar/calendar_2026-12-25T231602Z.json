@@ -1,0 +1,799 @@
+{
+  "generatedAt": "2026-12-25T23:16:02Z",
+  "meta": {
+    "season": 2026,
+    "source": "the-odds-api",
+    "endpoint": "events",
+    "quotaCost": 0,
+    "sports": [
+      "soccer_fa_cup",
+      "soccer_england_efl_cup",
+      "soccer_uefa_champs_league",
+      "soccer_uefa_europa_league",
+      "soccer_uefa_europa_conference_league"
+    ],
+    "requestsRemaining": "304",
+    "freshRows": 40,
+    "previousRows": 69,
+    "mergedRows": 69,
+    "plTeamsWithCups": 26,
+    "keepPastDays": 21
+  },
+  "competitions": [
+    {
+      "key": "fac",
+      "name": "FA Cup",
+      "logo": "https://media.api-sports.io/football/leagues/45.png",
+      "sport": "soccer_fa_cup"
+    },
+    {
+      "key": "efl",
+      "name": "EFL Cup",
+      "logo": "https://media.api-sports.io/football/leagues/48.png",
+      "sport": "soccer_england_efl_cup"
+    },
+    {
+      "key": "ucl",
+      "name": "UEFA Champions League",
+      "logo": "https://media.api-sports.io/football/leagues/2.png",
+      "sport": "soccer_uefa_champs_league"
+    },
+    {
+      "key": "uel",
+      "name": "UEFA Europa League",
+      "logo": "https://media.api-sports.io/football/leagues/3.png",
+      "sport": "soccer_uefa_europa_league"
+    },
+    {
+      "key": "uecl",
+      "name": "UEFA Europa Conference League",
+      "logo": "https://media.api-sports.io/football/leagues/848.png",
+      "sport": "soccer_uefa_europa_conference_league"
+    }
+  ],
+  "byTeam": {
+    "BOU": [
+      {
+        "date": "2026-12-10",
+        "kickoff": "2026-12-10T20:00:00Z",
+        "competitionKey": "uel",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/3.png",
+        "eventId": "d62405187df08a62c8248b1e99618f92",
+        "oppName": "Viktoria Plzeň"
+      },
+      {
+        "date": "2026-12-15",
+        "kickoff": "2026-12-15T16:00:00Z",
+        "competitionKey": "efl",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/48.png",
+        "eventId": "5529c4c09f4988630f9cb92b6b915a39",
+        "oppName": "Liverpool"
+      },
+      {
+        "date": "2026-12-16",
+        "kickoff": "2026-12-16T20:00:00Z",
+        "competitionKey": "efl",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/48.png",
+        "eventId": "74cf1b24b3733833e8559ceb41ad061f",
+        "oppName": "Liverpool"
+      },
+      {
+        "date": "2027-01-09",
+        "kickoff": "2027-01-09T15:00:00Z",
+        "competitionKey": "fac",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/45.png",
+        "eventId": "9236feb00d3a6c1cc5a53c8c7ae88aab",
+        "oppName": "Ipswich Town"
+      },
+      {
+        "date": "2027-01-21",
+        "kickoff": "2027-01-21T17:45:00Z",
+        "competitionKey": "uel",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/3.png",
+        "eventId": "5cfef55a934ae2048d6c878dc894b8a9",
+        "oppName": "Lillestrom"
+      }
+    ],
+    "CRY": [
+      {
+        "date": "2026-12-10",
+        "kickoff": "2026-12-10T17:45:00Z",
+        "competitionKey": "uel",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/3.png",
+        "eventId": "7a3ee787c3b9e721e3198a75f1c73f6c",
+        "oppName": "Jagiellonia Białystok"
+      },
+      {
+        "date": "2026-12-15",
+        "kickoff": "2026-12-15T16:00:00Z",
+        "competitionKey": "efl",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/48.png",
+        "eventId": "76c2626b0acd4796dcd2bd23ff1c86c8",
+        "oppName": "Sunderland"
+      },
+      {
+        "date": "2026-12-16",
+        "kickoff": "2026-12-16T19:30:00Z",
+        "competitionKey": "efl",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/48.png",
+        "eventId": "e45828357c52d8ee17b9c1d1ddb82106",
+        "oppName": "Sunderland"
+      },
+      {
+        "date": "2027-01-09",
+        "kickoff": "2027-01-09T17:15:00Z",
+        "competitionKey": "fac",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/45.png",
+        "eventId": "81d6dfcef6c8958dabf5478b7d3493f8",
+        "oppName": "Leeds United"
+      },
+      {
+        "date": "2027-01-12",
+        "kickoff": "2027-01-12T00:00:00Z",
+        "competitionKey": "efl",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/48.png",
+        "eventId": "3c9bfeed0d501c59cf82500d788be418",
+        "oppName": "Liverpool"
+      },
+      {
+        "date": "2027-01-12",
+        "kickoff": "2027-01-12T19:45:00Z",
+        "competitionKey": "efl",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/48.png",
+        "eventId": "7e870c4ba3264ccf98ca5af28f5b0f34",
+        "oppName": "Liverpool"
+      },
+      {
+        "date": "2027-01-13",
+        "kickoff": "2027-01-13T20:00:00Z",
+        "competitionKey": "efl",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/48.png",
+        "eventId": "e4e7bbaf63279afb97c4ca1ad7d78f7a",
+        "oppName": "Liverpool"
+      },
+      {
+        "date": "2027-01-21",
+        "kickoff": "2027-01-21T20:00:00Z",
+        "competitionKey": "uel",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/3.png",
+        "eventId": "65dda74e82c659fb02dbfa73615a0984",
+        "oppName": "Sparta Prague"
+      }
+    ],
+    "SUN": [
+      {
+        "date": "2026-12-10",
+        "kickoff": "2026-12-10T20:00:00Z",
+        "competitionKey": "uel",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/3.png",
+        "eventId": "53e8fe5cddc0274fa5b093aa1c31b239",
+        "oppName": "AC Milan"
+      },
+      {
+        "date": "2026-12-15",
+        "kickoff": "2026-12-15T16:00:00Z",
+        "competitionKey": "efl",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/48.png",
+        "eventId": "76c2626b0acd4796dcd2bd23ff1c86c8",
+        "oppName": "Crystal Palace"
+      },
+      {
+        "date": "2026-12-16",
+        "kickoff": "2026-12-16T19:30:00Z",
+        "competitionKey": "efl",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/48.png",
+        "eventId": "e45828357c52d8ee17b9c1d1ddb82106",
+        "oppName": "Crystal Palace"
+      },
+      {
+        "date": "2027-01-09",
+        "kickoff": "2027-01-09T12:15:00Z",
+        "competitionKey": "fac",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/45.png",
+        "eventId": "f1d94bde39722c0055f6f8ba4c3f6298",
+        "oppName": "Middlesbrough"
+      },
+      {
+        "date": "2027-01-21",
+        "kickoff": "2027-01-21T20:00:00Z",
+        "competitionKey": "uel",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/3.png",
+        "eventId": "2c477ffedcbb0b9ff31bb42ba5b85ec7",
+        "oppName": "Anderlecht"
+      }
+    ],
+    "EVE": [
+      {
+        "date": "2026-12-15",
+        "kickoff": "2026-12-15T00:00:00Z",
+        "competitionKey": "efl",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/48.png",
+        "eventId": "765b7188df980206a740cb9bc92da657",
+        "oppName": "Fleetwood Town"
+      },
+      {
+        "date": "2026-12-15",
+        "kickoff": "2026-12-15T16:00:00Z",
+        "competitionKey": "efl",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/48.png",
+        "eventId": "e4e9e99f02b9e2284afbb4ca6df76ef6",
+        "oppName": "Fleetwood Town"
+      },
+      {
+        "date": "2026-12-16",
+        "kickoff": "2026-12-16T20:00:00Z",
+        "competitionKey": "efl",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/48.png",
+        "eventId": "0441a583698e09f724a5e2c8fd8a1de0",
+        "oppName": "Fleetwood Town"
+      },
+      {
+        "date": "2026-12-17",
+        "kickoff": "2026-12-17T20:00:00Z",
+        "competitionKey": "efl",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/48.png",
+        "eventId": "55386e8f44342460292aa8ab6ad76735",
+        "oppName": "Fleetwood Town"
+      },
+      {
+        "date": "2027-01-08",
+        "kickoff": "2027-01-08T19:30:00Z",
+        "competitionKey": "fac",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/45.png",
+        "eventId": "eddf539e1f619b23d4ec9c219580ae90",
+        "oppName": "Wolverhampton Wanderers"
+      },
+      {
+        "date": "2027-01-12",
+        "kickoff": "2027-01-12T00:00:00Z",
+        "competitionKey": "efl",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/48.png",
+        "eventId": "49428cebd013ee3ef884dab942f05ebb",
+        "oppName": "Manchester City"
+      },
+      {
+        "date": "2027-01-12",
+        "kickoff": "2027-01-12T20:00:00Z",
+        "competitionKey": "efl",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/48.png",
+        "eventId": "25521d7912ccb9752af7fee6c7420d2e",
+        "oppName": "Manchester City"
+      }
+    ],
+    "ARS": [
+      {
+        "date": "2026-12-09",
+        "kickoff": "2026-12-09T20:00:00Z",
+        "competitionKey": "ucl",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/2.png",
+        "eventId": "90941f0ac4b961cf3e119d5dce65ccfa",
+        "oppName": "Real Madrid"
+      },
+      {
+        "date": "2027-01-08",
+        "kickoff": "2027-01-08T19:45:00Z",
+        "competitionKey": "fac",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/45.png",
+        "eventId": "7f72bdc311e0ab1be1ae060eda1301fd",
+        "oppName": "Bradford City"
+      },
+      {
+        "date": "2027-01-20",
+        "kickoff": "2027-01-20T20:00:00Z",
+        "competitionKey": "ucl",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/2.png",
+        "eventId": "48f79cd0047207b3abaabc81f77cdfc2",
+        "oppName": "Real Betis"
+      }
+    ],
+    "LIV": [
+      {
+        "date": "2026-12-09",
+        "kickoff": "2026-12-09T20:00:00Z",
+        "competitionKey": "ucl",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/2.png",
+        "eventId": "d4ac366d8f949adc772695474ea5487e",
+        "oppName": "Porto"
+      },
+      {
+        "date": "2026-12-15",
+        "kickoff": "2026-12-15T16:00:00Z",
+        "competitionKey": "efl",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/48.png",
+        "eventId": "5529c4c09f4988630f9cb92b6b915a39",
+        "oppName": "Bournemouth"
+      },
+      {
+        "date": "2026-12-16",
+        "kickoff": "2026-12-16T20:00:00Z",
+        "competitionKey": "efl",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/48.png",
+        "eventId": "74cf1b24b3733833e8559ceb41ad061f",
+        "oppName": "Bournemouth"
+      },
+      {
+        "date": "2027-01-09",
+        "kickoff": "2027-01-09T17:15:00Z",
+        "competitionKey": "fac",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/45.png",
+        "eventId": "5f5cdbee7b6fe786ac9155549bab8f98",
+        "oppName": "Nottingham Forest"
+      },
+      {
+        "date": "2027-01-12",
+        "kickoff": "2027-01-12T00:00:00Z",
+        "competitionKey": "efl",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/48.png",
+        "eventId": "3c9bfeed0d501c59cf82500d788be418",
+        "oppName": "Crystal Palace"
+      },
+      {
+        "date": "2027-01-12",
+        "kickoff": "2027-01-12T19:45:00Z",
+        "competitionKey": "efl",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/48.png",
+        "eventId": "7e870c4ba3264ccf98ca5af28f5b0f34",
+        "oppName": "Crystal Palace"
+      },
+      {
+        "date": "2027-01-13",
+        "kickoff": "2027-01-13T20:00:00Z",
+        "competitionKey": "efl",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/48.png",
+        "eventId": "e4e7bbaf63279afb97c4ca1ad7d78f7a",
+        "oppName": "Crystal Palace"
+      },
+      {
+        "date": "2027-01-19",
+        "kickoff": "2027-01-19T20:00:00Z",
+        "competitionKey": "ucl",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/2.png",
+        "eventId": "43624afa891637169d3eda9015461f06",
+        "oppName": "Inter Milan"
+      }
+    ],
+    "AVL": [
+      {
+        "date": "2026-12-08",
+        "kickoff": "2026-12-08T20:00:00Z",
+        "competitionKey": "ucl",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/2.png",
+        "eventId": "c37eddcccf96c6e365db48d92361243e",
+        "oppName": "Paris Saint Germain"
+      },
+      {
+        "date": "2027-01-09",
+        "kickoff": "2027-01-09T17:15:00Z",
+        "competitionKey": "fac",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/45.png",
+        "eventId": "ee77ffac74783fa913294a41fc6f7361",
+        "oppName": "Bristol City"
+      },
+      {
+        "date": "2027-01-19",
+        "kickoff": "2027-01-19T20:00:00Z",
+        "competitionKey": "ucl",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/2.png",
+        "eventId": "9653ebbd2f8c287a59fc9a567b679f37",
+        "oppName": "Borussia Dortmund"
+      }
+    ],
+    "MUN": [
+      {
+        "date": "2026-12-08",
+        "kickoff": "2026-12-08T20:00:00Z",
+        "competitionKey": "ucl",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/2.png",
+        "eventId": "afc6d69dfe736e86d3cab235f91c2c27",
+        "oppName": "RB Leipzig"
+      },
+      {
+        "date": "2027-01-10",
+        "kickoff": "2027-01-10T16:30:00Z",
+        "competitionKey": "fac",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/45.png",
+        "eventId": "1aeaeaa6f97319a83b5d70d9b4c0eb95",
+        "oppName": "Chelsea"
+      },
+      {
+        "date": "2027-01-20",
+        "kickoff": "2027-01-20T20:00:00Z",
+        "competitionKey": "ucl",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/2.png",
+        "eventId": "6ea445f99fb0846e5d565dacd37ca106",
+        "oppName": "Bayern Munich"
+      }
+    ],
+    "BHA": [
+      {
+        "date": "2026-12-10",
+        "kickoff": "2026-12-10T20:00:00Z",
+        "competitionKey": "uecl",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/848.png",
+        "eventId": "4251855bfa310239e70cc7bfd980448e",
+        "oppName": "AS Monaco"
+      },
+      {
+        "date": "2026-12-17",
+        "kickoff": "2026-12-17T20:00:00Z",
+        "competitionKey": "uecl",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/848.png",
+        "eventId": "51e2451bc77c91fa96dad326642e22a9",
+        "oppName": "Panathinaikos FC"
+      },
+      {
+        "date": "2027-01-09",
+        "kickoff": "2027-01-09T15:00:00Z",
+        "competitionKey": "fac",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/45.png",
+        "eventId": "5327dc09f7e5e841cfdbe595cf6c2945",
+        "oppName": "Fulham"
+      }
+    ],
+    "MCI": [
+      {
+        "date": "2026-12-08",
+        "kickoff": "2026-12-08T20:00:00Z",
+        "competitionKey": "ucl",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/2.png",
+        "eventId": "2f13c5da1a2d2a94e4ceb59feca66992",
+        "oppName": "Barcelona"
+      },
+      {
+        "date": "2026-12-15",
+        "kickoff": "2026-12-15T20:00:00Z",
+        "competitionKey": "efl",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/48.png",
+        "eventId": "29491d82c4bf601a7416206316ceb66e",
+        "oppName": "Bradford City"
+      },
+      {
+        "date": "2026-12-16",
+        "kickoff": "2026-12-16T20:00:00Z",
+        "competitionKey": "efl",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/48.png",
+        "eventId": "7f00a749999bf02702be44a1facd4e93",
+        "oppName": "Bradford City"
+      },
+      {
+        "date": "2027-01-09",
+        "kickoff": "2027-01-09T20:00:00Z",
+        "competitionKey": "fac",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/45.png",
+        "eventId": "cee10cd1273431fe62d49c82488dfcf1",
+        "oppName": "Exeter City"
+      },
+      {
+        "date": "2027-01-12",
+        "kickoff": "2027-01-12T00:00:00Z",
+        "competitionKey": "efl",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/48.png",
+        "eventId": "49428cebd013ee3ef884dab942f05ebb",
+        "oppName": "Everton"
+      },
+      {
+        "date": "2027-01-12",
+        "kickoff": "2027-01-12T20:00:00Z",
+        "competitionKey": "efl",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/48.png",
+        "eventId": "25521d7912ccb9752af7fee6c7420d2e",
+        "oppName": "Everton"
+      },
+      {
+        "date": "2027-01-20",
+        "kickoff": "2027-01-20T20:00:00Z",
+        "competitionKey": "ucl",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/2.png",
+        "eventId": "759499d9ae7c63ace7a96d9048c5ad90",
+        "oppName": "RC Lens"
+      }
+    ],
+    "LEI": [
+      {
+        "date": "2026-12-05",
+        "kickoff": "2026-12-05T17:15:00Z",
+        "competitionKey": "fac",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/45.png",
+        "eventId": "7f35e6b5b60cdd53ff0767e8ec5c7d50",
+        "oppName": "Dover Athletic FC"
+      },
+      {
+        "date": "2027-01-08",
+        "kickoff": "2027-01-08T19:30:00Z",
+        "competitionKey": "fac",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/45.png",
+        "eventId": "5989cb804a326578e5d9954b63be7652",
+        "oppName": "Wigan Athletic"
+      }
+    ],
+    "WOL": [
+      {
+        "date": "2027-01-08",
+        "kickoff": "2027-01-08T19:30:00Z",
+        "competitionKey": "fac",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/45.png",
+        "eventId": "eddf539e1f619b23d4ec9c219580ae90",
+        "oppName": "Everton"
+      }
+    ],
+    "SOU": [
+      {
+        "date": "2027-01-08",
+        "kickoff": "2027-01-08T19:30:00Z",
+        "competitionKey": "fac",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/45.png",
+        "eventId": "88c020ccd5093c0760b54eb0779b121a",
+        "oppName": "Millwall"
+      }
+    ],
+    "BUR": [
+      {
+        "date": "2027-01-09",
+        "kickoff": "2027-01-09T12:15:00Z",
+        "competitionKey": "fac",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/45.png",
+        "eventId": "77fe76ac94cace72c9ea1f31ecb512ad",
+        "oppName": "Bolton Wanderers"
+      }
+    ],
+    "IPS": [
+      {
+        "date": "2027-01-09",
+        "kickoff": "2027-01-09T15:00:00Z",
+        "competitionKey": "fac",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/45.png",
+        "eventId": "9236feb00d3a6c1cc5a53c8c7ae88aab",
+        "oppName": "Bournemouth"
+      }
+    ],
+    "FUL": [
+      {
+        "date": "2027-01-09",
+        "kickoff": "2027-01-09T15:00:00Z",
+        "competitionKey": "fac",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/45.png",
+        "eventId": "5327dc09f7e5e841cfdbe595cf6c2945",
+        "oppName": "Brighton and Hove Albion"
+      }
+    ],
+    "SHU": [
+      {
+        "date": "2027-01-09",
+        "kickoff": "2027-01-09T15:00:00Z",
+        "competitionKey": "fac",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/45.png",
+        "eventId": "d4b2d03aa2587038659564e34e846521",
+        "oppName": "Lincoln City"
+      }
+    ],
+    "LEE": [
+      {
+        "date": "2027-01-09",
+        "kickoff": "2027-01-09T17:15:00Z",
+        "competitionKey": "fac",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/45.png",
+        "eventId": "81d6dfcef6c8958dabf5478b7d3493f8",
+        "oppName": "Crystal Palace"
+      }
+    ],
+    "NFO": [
+      {
+        "date": "2027-01-09",
+        "kickoff": "2027-01-09T17:15:00Z",
+        "competitionKey": "fac",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/45.png",
+        "eventId": "5f5cdbee7b6fe786ac9155549bab8f98",
+        "oppName": "Liverpool"
+      }
+    ],
+    "COV": [
+      {
+        "date": "2027-01-10",
+        "kickoff": "2027-01-10T12:00:00Z",
+        "competitionKey": "fac",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/45.png",
+        "eventId": "629b62286a7926eb594e55111cdb2e1c",
+        "oppName": "Barrow AFC"
+      }
+    ],
+    "TOT": [
+      {
+        "date": "2027-01-10",
+        "kickoff": "2027-01-10T13:30:00Z",
+        "competitionKey": "fac",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/45.png",
+        "eventId": "e3a7d9c9586a90c7260e974cda495fb0",
+        "oppName": "Mansfield Town"
+      }
+    ],
+    "BRE": [
+      {
+        "date": "2027-01-10",
+        "kickoff": "2027-01-10T14:30:00Z",
+        "competitionKey": "fac",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/45.png",
+        "eventId": "d774c9f0a5474dbfa6f68bce16424532",
+        "oppName": "Hull City"
+      }
+    ],
+    "HUL": [
+      {
+        "date": "2027-01-10",
+        "kickoff": "2027-01-10T14:30:00Z",
+        "competitionKey": "fac",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/45.png",
+        "eventId": "d774c9f0a5474dbfa6f68bce16424532",
+        "oppName": "Brentford"
+      }
+    ],
+    "WHU": [
+      {
+        "date": "2027-01-10",
+        "kickoff": "2027-01-10T14:30:00Z",
+        "competitionKey": "fac",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/45.png",
+        "eventId": "83e57be98edd3a2f77bb6011e50ebf87",
+        "oppName": "Preston North End"
+      }
+    ],
+    "CHE": [
+      {
+        "date": "2027-01-10",
+        "kickoff": "2027-01-10T16:30:00Z",
+        "competitionKey": "fac",
+        "ha": "H",
+        "logo": "https://media.api-sports.io/football/leagues/45.png",
+        "eventId": "1aeaeaa6f97319a83b5d70d9b4c0eb95",
+        "oppName": "Manchester United"
+      }
+    ],
+    "NEW": [
+      {
+        "date": "2027-01-11",
+        "kickoff": "2027-01-11T19:30:00Z",
+        "competitionKey": "fac",
+        "ha": "A",
+        "logo": "https://media.api-sports.io/football/leagues/45.png",
+        "eventId": "a90aebc95f835bbba9661b40cd9c0140",
+        "oppName": "Blackburn Rovers"
+      }
+    ]
+  },
+  "intlWindows": [
+    {
+      "start": "2026-09-21",
+      "end": "2026-10-06",
+      "label": "International break",
+      "note": "FIFA window (16 days · up to 4 matches)"
+    },
+    {
+      "start": "2026-11-09",
+      "end": "2026-11-17",
+      "label": "International break",
+      "note": "FIFA window"
+    },
+    {
+      "start": "2027-03-22",
+      "end": "2027-03-30",
+      "label": "International break",
+      "note": "FIFA window"
+    }
+  ],
+  "roundWindows": [
+    {
+      "competitionKey": "efl",
+      "start": "2026-10-27",
+      "end": "2026-10-29",
+      "label": "EFL Cup R4",
+      "note": "Round window · dates TBC",
+      "logo": "https://media.api-sports.io/football/leagues/48.png"
+    },
+    {
+      "competitionKey": "ucl",
+      "start": "2026-10-21",
+      "end": "2026-10-23",
+      "label": "UCL MD3",
+      "note": "League-phase window · dates TBC",
+      "logo": "https://media.api-sports.io/football/leagues/2.png"
+    },
+    {
+      "competitionKey": "uel",
+      "start": "2026-10-22",
+      "end": "2026-10-24",
+      "label": "UEL MD3",
+      "note": "League-phase window · dates TBC",
+      "logo": "https://media.api-sports.io/football/leagues/3.png"
+    },
+    {
+      "competitionKey": "uecl",
+      "start": "2026-10-22",
+      "end": "2026-10-24",
+      "label": "UECL MD3",
+      "note": "League-phase window · dates TBC",
+      "logo": "https://media.api-sports.io/football/leagues/848.png"
+    },
+    {
+      "competitionKey": "efl",
+      "start": "2026-12-15",
+      "end": "2026-12-17",
+      "label": "EFL Cup QF",
+      "note": "Round window · dates TBC",
+      "logo": "https://media.api-sports.io/football/leagues/48.png"
+    },
+    {
+      "competitionKey": "fac",
+      "start": "2027-01-09",
+      "end": "2027-01-12",
+      "label": "FA Cup R3",
+      "note": "Prem enter · dates TBC",
+      "logo": "https://media.api-sports.io/football/leagues/45.png"
+    }
+  ]
+}
