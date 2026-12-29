@@ -1791,10 +1791,26 @@
   function applyGwSliceToTeam(row, split, slicedPlayers) {
     const mine = (slicedPlayers || []).filter((p) => p.team === row.team);
     const next = { ...row };
-    TEAM_FPL_STAT_KEYS.forEach((key) => {
-      if (key === "gp" || key === "xgd" || key === "gd") return;
-      next[key] = mine.reduce((sum, p) => sum + (Number(p[key]) || 0), 0);
+    const gks = mine.filter((p) => p.position === "GK");
+    const defs = mine.filter((p) => p.position === "DEF");
+    const mids = mine.filter((p) => p.position === "MID");
+    const outfield = mine.filter((p) => p.position !== "GK");
+    const sumKey = (rows, key) => rows.reduce((total, p) => total + (Number(p[key]) || 0), 0);
+
+    // Match build.py team_rows_from_players: attacking totals are outfield
+    // sums, while xGC / GC / CS are club results. FPL records conceded stats
+    // on every player who was on the pitch, so summing the squad inflates them.
+    next.pts = sumKey(mine, "pts");
+    next.xg = Math.round(sumKey(outfield, "xg") * 1000) / 1000;
+    next.goals = sumKey(outfield, "goals");
+    next.goalsConceded = gks.length ? sumKey(gks, "goalsConceded") : sumKey(mine, "goalsConceded");
+    const gkCs = sumKey(gks, "cleanSheets");
+    let outfieldCs = 0;
+    defs.concat(mids).forEach((p) => {
+      outfieldCs = Math.max(outfieldCs, Number(p.cleanSheets) || 0);
     });
+    next.cleanSheets = Math.max(gkCs, outfieldCs);
+    next.xgc = gks.length ? Math.round(sumKey(gks, "xgc") * 1000) / 1000 : 0;
     next.gp = Math.max(0, ...mine.map((p) => Number(p.apps) || 0));
     next.xgd = Math.round(((next.xg || 0) - (next.xgc || 0)) * 1000) / 1000;
     next.gd = (next.goals || 0) - (next.goalsConceded || 0);
