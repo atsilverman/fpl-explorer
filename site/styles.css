@@ -4129,6 +4129,16 @@ thead th.col-num, tbody td.col-num {
     min-width: var(--metric-col-w, 52px);
     max-width: var(--metric-col-w, 52px);
   }
+  /* Teams has too few columns to fill the pane — fixed layout would stretch
+     them. Keep the Players column widths and hug the card to the table. */
+  html[data-page="opta"][data-view="teams"] #opta-page .table-wrap > table {
+    min-width: 0;
+  }
+  html[data-page="opta"][data-view="teams"] #opta-page > .table-wrap {
+    width: fit-content;
+    max-width: 100%;
+    align-self: flex-start;
+  }
 }
 thead th.col-check, tbody td.col-check {
   width: var(--check-col-w, 36px);
