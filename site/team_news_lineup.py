@@ -13,6 +13,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 NAMED_READY_MIN = 11
+SHEET_MATCH_MIN = 8
 FUZZY_MIN = 0.82
 TOKEN_RE = re.compile(r"[A-Za-z][A-Za-z'’\-]{2,}")
 STOP = {
@@ -159,6 +160,34 @@ def match_named_players(ocr_text: str, players: list[dict]) -> dict:
         "namedNames": [named[i] for i in ids],
         "namedReady": len(ids) >= NAMED_READY_MIN,
         "namedCount": len(ids),
+    }
+
+
+def score_lineup_ocr(text: str, players: list[dict]) -> dict:
+    """Score OCR text by how many of that club's FPL players it names.
+
+    Generic uppercase tokens are not enough: a LINE UP title card can OCR as
+    dense chrome without listing a squad.
+    """
+    parsed = match_named_players(text or "", players or [])
+    matched = int(parsed.get("namedCount") or 0)
+    text_n = unicodedata.normalize("NFKC", text or "").upper()
+    score = float(min(matched, 18) * 4.0)
+    if re.search(r"\bSUBS?\b|\bSUBSTITUTES?\b|\bBENCH\b", text_n):
+        score += 25.0
+    # Chrome words are a small hint only. They must not carry a title card.
+    if re.search(r"\b(TEAM\s*NEWS|STARTING\s*XI|LINE[\s-]?UP)\b", text_n):
+        score += 8.0
+    if matched >= SHEET_MATCH_MIN:
+        score += 20.0
+    elif matched <= 2:
+        score -= 30.0
+    return {
+        "score": score,
+        "nameCount": matched,
+        "matchedCount": matched,
+        "namedNames": list(parsed.get("namedNames") or []),
+        "text": text or "",
     }
 
 
