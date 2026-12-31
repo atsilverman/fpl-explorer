@@ -26,7 +26,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fpl_gameweeks import display_gameweek_id, extract_gameweeks
-from team_news_lineup import annotate_teams
+from team_news_lineup import SHEET_MATCH_MIN, annotate_teams, club_players, score_lineup_ocr
 
 SITE = Path(__file__).resolve().parent
 ROOT = SITE.parent
@@ -55,6 +55,7 @@ HINT = re.compile(
     rf"here.?s\s+(our|the)\s+team|confirmed\s*(line|xi|team)|matchday\s*(squad|xi)|"
     rf"your\s+.{{0,48}}\b({_CLUB_WORDS})\b|"
     rf"(our|the)\s+.{{0,48}}\b(xi|side|team|gunners|tigers|bees|tractor)\b|"
+    rf"(tonight.?s|this\s+evening.?s|this\s+afternoon.?s)\s+.{{0,40}}\b({_CLUB_WORDS})\b|"
     rf"to\s+(face|take\s+on)\s+@?\w+|starting\s+(at|xi)\b|📋)",
     re.I,
 )
@@ -161,16 +162,14 @@ NON_LINEUP_ALT = re.compile(
 )
 
 
-# Weak-wording posts must OCR as a dense name sheet (~8+ surnames) to count.
-WEAK_MIN_OCR = 40.0
-# OCR-only (no XI caption / alt) needs a real name sheet, not stadium chrome.
-OCR_ONLY_MIN_NAMES = 8
+# Weak / OCR-only posts must name this many of the club's FPL players.
+WEAK_MIN_MATCHED = SHEET_MATCH_MIN
+OCR_ONLY_MIN_NAMES = SHEET_MATCH_MIN
 
 # Clubs often caption the XI with just a nickname ("The Tigers. 👊"), so photo
 # posts in the usual XI slot get an OCR-only chance at a stricter bar.
 SLOT_MIN_BEFORE_KO = 55.0
 SLOT_MAX_BEFORE_KO = 100.0
-SLOT_MIN_OCR = 70.0
 # OCR-only picks must never outrank a post whose caption says it is the XI.
 SLOT_OCR_PENALTY = 100.0
 NON_LINEUP_CAPTION = re.compile(
@@ -339,7 +338,11 @@ def parse_ingest_specs(argv: list[str]) -> list[tuple[str, str]]:
     return out
 
 
-def pick_from_fxtwitter(tweet_id: str, ko: datetime) -> dict | None:
+def pick_from_fxtwitter(
+    tweet_id: str,
+    ko: datetime,
+    players: list[dict] | None = None,
+) -> dict | None:
     """Score a known status (used by --ingest and as a search miss fallback)."""
     tweet = fxtwitter_tweet(tweet_id)
     if not tweet:
@@ -375,16 +378,16 @@ def pick_from_fxtwitter(tweet_id: str, ko: datetime) -> dict | None:
         "attachments": {"media_keys": [f"fx-{i}" for i in range(len(photos))]},
     }
     media_by_key = {f"fx-{i}": {**p, "type": "photo", "url": p["url"]} for i, p in enumerate(photos)}
-    return pick_best([fake], media_by_key, ko)
+    return pick_best([fake], media_by_key, ko, players=players)
 
 
-def ocr_lineup_stats(image_url: str) -> dict:
-    """OCR a candidate photo. Lineup cards are dense with surnames.
+def ocr_lineup_stats(image_url: str, players: list[dict] | None = None) -> dict:
+    """OCR a candidate photo and score it against that club's FPL squad.
 
     Multi-image posts often lead with a promo still; the lineup card is later.
     Stadium / kickoff teasers can OCR 'TEAM NEWS' chrome without naming anyone.
     """
-    empty = {"score": 0.0, "nameCount": 0, "text": ""}
+    empty = {"score": 0.0, "nameCount": 0, "matchedCount": 0, "text": ""}
     import shutil
     import subprocess
 
@@ -421,32 +424,13 @@ def ocr_lineup_stats(image_url: str) -> dict:
             tmp_path.unlink(missing_ok=True)
         except Exception:
             pass
-    text_n = normalize_text(text).upper()
-    # Surname-like tokens (lineup cards are dense with these)
-    tokens = re.findall(r"\b[A-Z][A-Z'’\-]{2,}\b", text_n)
-    # Drop very common OCR junk / short UI words / venue chrome
-    stop = {
-        "THE", "AND", "FOR", "YOU", "OUR", "VIA", "WITH", "FROM", "THIS",
-        "THAT", "YOUR", "TEAM", "NEWS", "PRESENTED", "SPONSORED", "KICK",
-        "OFF", "STADIUM", "AMEX", "ANFIELD", "PREMIER", "LEAGUE", "LIVE",
-        "VERSUS", "KICKOFF",
-    }
-    names = [t for t in tokens if t not in stop]
-    score = float(min(len(names), 18) * 4.0)  # up to +72
-    if re.search(r"\bSUBS?\b|\bSUBSTITUTES?\b|\bBENCH\b", text_n):
-        score += 25.0
-    if re.search(r"\b(TEAM\s*NEWS|STARTING\s*XI|LINE[\s-]?UP)\b", text_n):
-        score += 20.0
-    # Dense name block = real sheet; sparse OCR = promo / stadium photo
-    if len(names) >= 8:
-        score += 20.0
-    elif len(names) <= 2:
-        score -= 30.0
-    return {"score": score, "nameCount": len(names), "text": text}
+    scored = score_lineup_ocr(text, players or [])
+    scored["text"] = text
+    return scored
 
 
-def ocr_lineup_score(image_url: str) -> float:
-    return float(ocr_lineup_stats(image_url).get("score") or 0.0)
+def ocr_lineup_score(image_url: str, players: list[dict] | None = None) -> float:
+    return float(ocr_lineup_stats(image_url, players).get("score") or 0.0)
 
 
 def collect_search_media(payload: dict, media_by_key: dict[str, dict]) -> list[dict]:
@@ -473,6 +457,7 @@ def pick_best(
     tweets: list[dict],
     media_by_key: dict[str, dict],
     ko: datetime,
+    players: list[dict] | None = None,
 ) -> dict | None:
     best = None
     best_score = -1.0
@@ -504,11 +489,9 @@ def pick_best(
             and not NON_LINEUP_CAPTION.search(normalize_text(text))
             and not TEASER_CAPTION.search(normalize_text(text))
         )
-        # Expand via fxtwitter when X hid attachments, or to recover full
-        # carousels (some XI posts list only one image in search results).
-        if (HINT.search(normalize_text(text)) and len(candidates) <= 1) or (
-            slot_ok and not candidates
-        ):
+        # Always recover the full carousel. Search can list only the lead
+        # image, and nickname captions such as "Tonight's Toffees" miss HINT.
+        if tid and (candidates or slot_ok or HINT.search(normalize_text(text))):
             fx_photos = fxtwitter_photos(tid)
             time.sleep(0.15)
             if fx_photos:
@@ -522,16 +505,15 @@ def pick_best(
                         by_url[u] = {**fx, "url": u}
                 candidates = list(by_url.values())
 
-        # Multi-image posts: OCR each photo and boost the lineup sheet
+        # OCR every candidate photo and score it against the club FPL squad.
         ocr_bonus: dict[str, float] = {}
         ocr_names: dict[str, int] = {}
-        if len(candidates) > 1:
-            for media in candidates:
-                u = media["url"]
-                stats = ocr_lineup_stats(u)
-                ocr_bonus[u] = float(stats["score"])
-                ocr_names[u] = int(stats["nameCount"])
-                time.sleep(0.05)
+        for media in candidates:
+            u = media["url"]
+            stats = ocr_lineup_stats(u, players)
+            ocr_bonus[u] = float(stats["score"])
+            ocr_names[u] = int(stats.get("matchedCount") or stats.get("nameCount") or 0)
+            time.sleep(0.05)
 
         for media in candidates:
             alt = media.get("alt_text") or ""
@@ -548,27 +530,29 @@ def pick_best(
                 if not slot_ok or (alt and NON_LINEUP_ALT.search(normalize_text(alt))):
                     continue
                 if media["url"] not in ocr_bonus:
-                    stats = ocr_lineup_stats(media["url"])
+                    stats = ocr_lineup_stats(media["url"], players)
                     ocr_bonus[media["url"]] = float(stats["score"])
-                    ocr_names[media["url"]] = int(stats["nameCount"])
-                # Stadium teasers often OCR "TEAM NEWS" / "KICK OFF" chrome
-                # without listing an XI — require a dense name sheet.
-                if (
-                    ocr_bonus[media["url"]] < SLOT_MIN_OCR
-                    or ocr_names.get(media["url"], 0) < OCR_ONLY_MIN_NAMES
-                ):
+                    ocr_names[media["url"]] = int(
+                        stats.get("matchedCount") or stats.get("nameCount") or 0
+                    )
+                # Title cards and stadium shots can OCR chrome without naming
+                # the club's FPL players. Require a real squad match.
+                if ocr_names.get(media["url"], 0) < OCR_ONLY_MIN_NAMES:
                     continue
                 mins_before = (ko - created).total_seconds() / 60.0
                 sc = 100.0 - abs(mins_before - 75.0) * 0.6 - SLOT_OCR_PENALTY
             elif evidence == "weak":
                 if media["url"] not in ocr_bonus:
-                    stats = ocr_lineup_stats(media["url"])
+                    stats = ocr_lineup_stats(media["url"], players)
                     ocr_bonus[media["url"]] = float(stats["score"])
-                    ocr_names[media["url"]] = int(stats["nameCount"])
-                if ocr_bonus[media["url"]] < WEAK_MIN_OCR:
+                    ocr_names[media["url"]] = int(
+                        stats.get("matchedCount") or stats.get("nameCount") or 0
+                    )
+                if ocr_names.get(media["url"], 0) < WEAK_MIN_MATCHED:
                     continue
-            # Weak wording only uses OCR as a gate: busy photos (bus livery,
-            # crowds) OCR high and must not outrank an explicit "Your XI" post.
+            # Rank by FPL name matches. Caption evidence still decides whether
+            # a photo is eligible; chrome-only OCR must not win a carousel.
+            sc += float(ocr_names.get(media["url"], 0)) * 6.0
             if evidence != "weak":
                 sc += ocr_bonus.get(media["url"], 0.0)
             if sc > best_score:
@@ -787,10 +771,12 @@ def persist_pick(
 ) -> bool:
     """Download + store a scored pick. Returns True when the file changed."""
     prev = (state.get("teams") or {}).get(code) or {}
+    prev_named = int(prev.get("namedCount") or 0)
     if (
         prev.get("tweetId") == best["tweetId"]
         and prev.get("mediaUrl") == best.get("mediaUrl")
         and prev.get("localPath")
+        and (prev.get("namedReady") or prev_named >= SHEET_MATCH_MIN)
     ):
         local = SITE / prev["localPath"]
         if local.exists():
@@ -934,7 +920,9 @@ def main() -> int:
                 print(f"  · {code}: bad kickoff for ingest")
                 errors += 1
                 continue
-            best = pick_from_fxtwitter(tweet_id, ko)
+            best = pick_from_fxtwitter(
+                tweet_id, ko, players=club_players(bootstrap, code)
+            )
             if not best:
                 print(f"  · {code}: fxtwitter miss for {tweet_id}")
                 errors += 1
@@ -1009,12 +997,13 @@ def main() -> int:
             time.sleep(0.2)
 
         best = None
+        players = club_players(bootstrap, code)
         try:
             run_search(f"from:{handle} {XI_QUERY} -is:retweet")
-            best = pick_best(tweets, media_by_key, ko)
+            best = pick_best(tweets, media_by_key, ko, players=players)
             if not best:
                 run_search(f"from:{handle} has:media -is:retweet")
-                best = pick_best(tweets, media_by_key, ko)
+                best = pick_best(tweets, media_by_key, ko, players=players)
         except urllib.error.HTTPError as e:
             body = e.read().decode("utf-8", "replace")[:200]
             print(f"  · {code} @{handle}: HTTP {e.code} {body}")
