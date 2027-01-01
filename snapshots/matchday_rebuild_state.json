@@ -408,6 +408,12 @@
       "matchday": "2026-12-30",
       "wave": "2026-12-30T20:15",
       "rebuiltAt": "2026-12-30T22:31:14Z"
+    },
+    {
+      "gw": 19,
+      "matchday": "2027-01-01",
+      "wave": "2027-01-01T20:00",
+      "rebuiltAt": "2027-01-01T22:52:20Z"
     }
   ],
   "note": "GW1 matchdays seeded as whole-day marks. From GW2, automation rebuilds per kickoff wave ({gw, matchday, wave}); legacy {gw, matchday} rows still mean the whole UK day is done."
